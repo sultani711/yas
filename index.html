@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>عمد شات - دردشة عربية مباشرة</title>
+    <meta name="description" content="موقع دردشة عربي احترافي مع ميزات متقدمة وتصميم عصري">
+    <meta name="author" content="سلطان العمدي - 7777208523">
+    <meta name="keywords" content="دردشة, شات عربي, محادثة, عمد شات, سلطان العمدي">
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800;900&family=Tajawal:wght@300;400;500;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Styles -->
+    <link rel="stylesheet" href="css/style.css">
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/x-icon" href="assets/favicon.ico">
+    
+    <style>
+        /* أنماط احتياطية */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: #f5f5f5;
+            color: #333;
+            direction: rtl;
+            min-height: 100vh;
+        }
+        
+        .loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #4A6FA5, #385C8C);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            color: white;
+            text-align: center;
+        }
+        
+        .app-container {
+            display: none;
+            min-height: 100vh;
+            flex-direction: column;
+        }
+        
+        .main-content {
+            display: flex;
+            flex: 1;
+        }
+        
+        .sidebar {
+            position: fixed;
+            top: 0;
+            right: -100%;
+            width: 300px;
+            height: 100vh;
+            background: white;
+            box-shadow: -2px 0 10px rgba(0,0,0,0.1);
+            transition: right 0.3s ease;
+            z-index: 1000;
+        }
+        
+        .sidebar.show {
+            right: 0;
+        }
+        
+        .content-area {
+            flex: 1;
+            padding: 20px;
+            width: 100%;
+        }
+        
+        .page {
+            display: none;
+        }
+        
+        .page.active {
+            display: block;
+        }
+        
+        .chat-container {
+            background: white;
+            border-radius: 15px;
+            height: calc(100vh - 200px);
+            display: flex;
+            flex-direction: column;
+        }
+    </style>
+</head>
+<body data-theme="light">
+    <!-- Loading Screen -->
+    <div id="loading-screen" class="loading-screen">
+        <div class="loading-content">
+            <div class="logo-animation">
+                <div class="logo-circle">
+                    <i class="fas fa-comments"></i>
+                </div>
+                <h1 class="logo-title">عمد شات</h1>
+                <p class="logo-subtitle">تطبيق دردشة احترافي</p>
+            </div>
+            
+            <div class="loading-progress">
+                <div class="progress-bar">
+                    <div class="progress-fill"></div>
+                </div>
+                <p class="loading-text">جاري تهيئة التطبيق...</p>
+            </div>
+            
+            <div class="developer-card">
+                <div class="dev-avatar">
+                    <i class="fas fa-user-tie"></i>
+                </div>
+                <div class="dev-info">
+                    <h4>المطور: سلطان العمدي</h4>
+                    <p><i class="fas fa-phone"></i> 7777208523</p>
+                    <p><i class="fas fa-envelope"></i> sultanalalamdy899@gmail.com</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main App Container -->
+    <div id="app-container" class="app-container">
+        <!-- Floating Action Buttons -->
+        <div class="fab-container">
+            <button id="theme-fab" class="fab-btn" title="تبديل الثيم">
+                <i class="fas fa-moon"></i>
+            </button>
+            <button id="scroll-top-fab" class="fab-btn" title="الذهاب للأعلى">
+                <i class="fas fa-arrow-up"></i>
+            </button>
+        </div>
+
+        <!-- App Header -->
+        <header class="app-header">
+            <div class="header-top">
+                <button id="menu-toggle" class="menu-btn">
+                    <i class="fas fa-bars"></i>
+                </button>
+                
+                <div class="app-logo">
+                    <div class="logo-icon">
+                        <i class="fas fa-comments"></i>
+                    </div>
+                    <div class="logo-text">
+                        <h1>عمد شات</h1>
+                        <span class="tagline">ابدأ محادثة جديدة</span>
+                    </div>
+                </div>
+                
+                <div class="header-actions">
+                    <button id="notifications-btn" class="icon-btn">
+                        <i class="fas fa-bell"></i>
+                        <span id="notification-count" class="badge" style="display: none;">0</span>
+                    </button>
+                    <button id="user-profile-btn" class="user-btn">
+                        <img id="user-avatar" src="assets/avatars/default.svg" alt="صورة المستخدم">
+                    </button>
+                </div>
+            </div>
+            
+            <div class="header-stats">
+                <div class="stats-grid">
+                    <div class="stat-item">
+                        <i class="fas fa-users online"></i>
+                        <div>
+                            <span id="online-count" class="stat-value">0</span>
+                            <span class="stat-label">متصلون</span>
+                        </div>
+                    </div>
+                    <div class="stat-item">
+                        <i class="fas fa-comment-alt"></i>
+                        <div>
+                            <span id="messages-count" class="stat-value">0</span>
+                            <span class="stat-label">رسائل</span>
+                        </div>
+                    </div>
+                    <div class="stat-item">
+                        <i class="fas fa-user-clock"></i>
+                        <div>
+                            <span id="active-count" class="stat-value">0</span>
+                            <span class="stat-label">نشطون</span>
+                        </div>
+                    </div>
+                    <div class="stat-item">
+                        <i class="fas fa-shield-alt"></i>
+                        <div>
+                            <span class="stat-value">آمن</span>
+                            <span class="stat-label">الحماية</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content - Full Width -->
+        <main class="main-content">
+            <!-- Sidebar Menu -->
+            <aside id="sidebar" class="sidebar">
+                <div class="sidebar-header">
+                    <div class="user-profile">
+                        <div class="profile-avatar">
+                            <img id="sidebar-avatar" src="assets/avatars/default.svg" alt="الصورة الشخصية">
+                            <span class="online-status"></span>
+                        </div>
+                        <div class="profile-info">
+                            <h3 id="sidebar-username">زائر</h3>
+                            <p id="sidebar-status" class="status-text">غير مسجل</p>
+                        </div>
+                    </div>
+                    <button class="close-sidebar">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                
+                <nav class="sidebar-nav">
+                    <a href="#" class="nav-item active" data-page="home">
+                        <i class="fas fa-home"></i>
+                        <span>الرئيسية</span>
+                    </a>
+                    <a href="#" class="nav-item" data-page="public-chat">
+                        <i class="fas fa-globe"></i>
+                        <span>الدردشة العامة</span>
+                        <span class="nav-badge" id="public-chat-badge" style="display: none;">0</span>
+                    </a>
+                    <a href="#" class="nav-item" data-page="profile">
+                        <i class="fas fa-user-cog"></i>
+                        <span>الملف الشخصي</span>
+                    </a>
+                    <a href="#" class="nav-item" data-page="settings">
+                        <i class="fas fa-cog"></i>
+                        <span>الإعدادات</span>
+                    </a>
+                </nav>
+                
+                <div class="sidebar-footer">
+                    <div class="app-version">
+                        <i class="fas fa-code"></i>
+                        <span>الإصدار 1.0.0</span>
+                    </div>
+                    <div class="developer-info">
+                        <p>تطوير: سلطان العمدي</p>
+                        <p><i class="fas fa-phone"></i> 7777208523</p>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- Content Area - Full Width -->
+            <section class="content-area">
+                <!-- Home Page -->
+                <div id="home-page" class="page active">
+                    <div class="welcome-section">
+                        <div class="welcome-header">
+                            <h2>مرحباً بك في <span class="highlight">عمد شات</span></h2>
+                            <p>منصة دردشة عربية احترافية بأحدث التقنيات</p>
+                        </div>
+                        
+                        <div class="features-grid">
+                            <div class="feature-card">
+                                <div class="feature-icon">
+                                    <i class="fas fa-bolt"></i>
+                                </div>
+                                <h3>سرعة فائقة</h3>
+                                <p>رسائل فورية بدون تأخير</p>
+                            </div>
+                            <div class="feature-card">
+                                <div class="feature-icon">
+                                    <i class="fas fa-shield-alt"></i>
+                                </div>
+                                <h3>أمان تام</h3>
+                                <p>بياناتك محمية دائماً</p>
+                            </div>
+                            <div class="feature-card">
+                                <div class="feature-icon">
+                                    <i class="fas fa-users"></i>
+                                </div>
+                                <h3>مجتمع نشط</h3>
+                                <p>تواصل مع آلاف المستخدمين</p>
+                            </div>
+                            <div class="feature-card">
+                                <div class="feature-icon">
+                                    <i class="fas fa-mobile-alt"></i>
+                                </div>
+                                <h3>متعدد المنصات</h3>
+                                <p>يعمل على جميع الأجهزة</p>
+                            </div>
+                        </div>
+                        
+                        <div class="quick-actions">
+                            <button id="quick-public-chat" class="btn-primary btn-large">
+                                <i class="fas fa-globe"></i>
+                                الدخول للدردشة العامة
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="stats-section">
+                        <h3><i class="fas fa-chart-line"></i> إحصائيات حية</h3>
+                        <div class="live-stats">
+                            <div class="live-stat">
+                                <i class="fas fa-user-plus"></i>
+                                <div>
+                                    <span class="live-value" id="today-users">0</span>
+                                    <span class="live-label">مستخدم جديد اليوم</span>
+                                </div>
+                            </div>
+                            <div class="live-stat">
+                                <i class="fas fa-comments"></i>
+                                <div>
+                                    <span class="live-value" id="today-messages">0</span>
+                                    <span class="live-label">رسالة اليوم</span>
+                                </div>
+                            </div>
+                            <div class="live-stat">
+                                <i class="fas fa-clock"></i>
+                                <div>
+                                    <span class="live-value" id="active-now">0</span>
+                                    <span class="live-label">نشط الآن</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Public Chat Page -->
+                <div id="public-chat-page" class="page">
+                    <div class="chat-header">
+                        <div class="chat-title">
+                            <i class="fas fa-globe"></i>
+                            <h3>الدردشة العامة</h3>
+                            <span class="online-indicator" id="public-online-count">0 متصل</span>
+                        </div>
+                        <div class="chat-actions">
+                            <button class="icon-btn" id="public-chat-users">
+                                <i class="fas fa-users"></i>
+                            </button>
+                            <button class="icon-btn" id="public-chat-clear">
+                                <i class="fas fa-broom"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="chat-container">
+                        <div class="messages-container" id="public-messages">
+                            <!-- Messages will load here -->
+                        </div>
+                        
+                        <div class="message-input-container">
+                            <div class="input-tools">
+                                <button class="tool-btn" id="emoji-btn">
+                                    <i class="far fa-smile"></i>
+                                </button>
+                            </div>
+                            <div class="input-wrapper">
+                                <textarea id="public-message-input" placeholder="اكتب رسالتك هنا..." rows="1"></textarea>
+                                <button id="send-public-message" class="send-btn">
+                                    <i class="fas fa-paper-plane"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Profile Page -->
+                <div id="profile-page" class="page">
+                    <div class="profile-container">
+                        <div class="profile-header">
+                            <div class="profile-avatar-large">
+                                <img id="profile-avatar-large" src="assets/avatars/default.svg" alt="الصورة الشخصية">
+                                <button id="change-avatar" class="avatar-edit-btn">
+                                    <i class="fas fa-camera"></i>
+                                </button>
+                            </div>
+                            <div class="profile-info-large">
+                                <h2 id="profile-name-large">زائر</h2>
+                                <p class="profile-id">المعرف: <span id="profile-id-text">---</span></p>
+                                <p class="profile-join">تاريخ الانضمام: <span id="join-date">---</span></p>
+                            </div>
+                        </div>
+                        
+                        <div class="profile-sections">
+                            <div class="profile-section">
+                                <h4><i class="fas fa-user-edit"></i> معلومات الحساب</h4>
+                                <div class="form-group">
+                                    <label for="username-input">اسم المستخدم</label>
+                                    <div class="input-with-btn">
+                                        <input type="text" id="username-input" value="زائر" readonly>
+                                        <button id="edit-username-btn" class="btn-small">
+                                            <i class="fas fa-edit"></i> تغيير
+                                        </button>
+                                    </div>
+                                    <div class="change-info">
+                                        <p id="name-change-info">
+                                            <i class="fas fa-info-circle"></i>
+                                            يمكنك تغيير اسمك مرة كل 60 يوم
+                                        </p>
+                                        <div class="countdown-timer" id="name-change-timer">
+                                            <i class="fas fa-clock"></i>
+                                            <span>المتبقي: <strong>60 يوم</strong></span>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label for="avatar-select">الصورة الشخصية</label>
+                                    <select id="avatar-select" class="select-input">
+                                        <option value="default">افتراضي</option>
+                                        <option value="male1">رجل 1</option>
+                                        <option value="male2">رجل 2</option>
+                                        <option value="female1">سيدة 1</option>
+                                        <option value="female2">سيدة 2</option>
+                                    </select>
+                                </div>
+                            </div>
+                            
+                            <div class="profile-section">
+                                <h4><i class="fas fa-chart-bar"></i> إحصائياتك</h4>
+                                <div class="profile-stats-grid">
+                                    <div class="profile-stat">
+                                        <i class="fas fa-comments"></i>
+                                        <div>
+                                            <span class="stat-number" id="user-messages-count">0</span>
+                                            <span class="stat-label">رسائل أرسلتها</span>
+                                        </div>
+                                    </div>
+                                    <div class="profile-stat">
+                                        <i class="fas fa-clock"></i>
+                                        <div>
+                                            <span class="stat-number" id="user-online-time">0</span>
+                                            <span class="stat-label">ساعة نشاط</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="profile-section">
+                                <h4><i class="fas fa-shield-alt"></i> الأمان</h4>
+                                <div class="security-settings">
+                                    <div class="security-item">
+                                        <div>
+                                            <h5>حالة الحساب</h5>
+                                            <p>الحساب نشط وآمن</p>
+                                        </div>
+                                        <span class="security-badge safe"><i class="fas fa-check-circle"></i> آمن</span>
+                                    </div>
+                                    <div class="security-item">
+                                        <div>
+                                            <h5>آخر نشاط</h5>
+                                            <p id="last-activity">الآن</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Settings Page -->
+                <div id="settings-page" class="page">
+                    <div class="settings-container">
+                        <h3><i class="fas fa-cog"></i> الإعدادات</h3>
+                        
+                        <div class="settings-sections">
+                            <!-- Notifications Settings -->
+                            <div class="settings-section">
+                                <h4><i class="fas fa-bell"></i> الإشعارات</h4>
+                                <div class="setting-item">
+                                    <div class="setting-info">
+                                        <h5>إشعارات الرسائل</h5>
+                                        <p>استقبل إشعارات عند وصول رسائل جديدة</p>
+                                    </div>
+                                    <label class="switch">
+                                        <input type="checkbox" id="message-notifications" checked>
+                                        <span class="slider"></span>
+                                    </label>
+                                </div>
+                                <div class="setting-item">
+                                    <div class="setting-info">
+                                        <h5>أصوات الإشعارات</h5>
+                                        <p>تشغيل صوت عند وصول رسالة</p>
+                                    </div>
+                                    <label class="switch">
+                                        <input type="checkbox" id="notification-sounds" checked>
+                                        <span class="slider"></span>
+                                    </label>
+                                </div>
+                            </div>
+                            
+                            <!-- Theme Settings -->
+                            <div class="settings-section">
+                                <h4><i class="fas fa-palette"></i> المظهر</h4>
+                                <div class="theme-options">
+                                    <div class="theme-option active" data-theme="light">
+                                        <div class="theme-preview light">
+                                            <div class="preview-header"></div>
+                                            <div class="preview-message sent"></div>
+                                            <div class="preview-message received"></div>
+                                        </div>
+                                        <span>فاتح</span>
+                                    </div>
+                                    <div class="theme-option" data-theme="dark">
+                                        <div class="theme-preview dark">
+                                            <div class="preview-header"></div>
+                                            <div class="preview-message sent"></div>
+                                            <div class="preview-message received"></div>
+                                        </div>
+                                        <span>مظلم</span>
+                                    </div>
+                                    <div class="theme-option" data-theme="blue">
+                                        <div class="theme-preview blue">
+                                            <div class="preview-header"></div>
+                                            <div class="preview-message sent"></div>
+                                            <div class="preview-message received"></div>
+                                        </div>
+                                        <span>أزرق</span>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Developer Info -->
+                            <div class="settings-section developer-section">
+                                <h4><i class="fas fa-code"></i> معلومات المطور</h4>
+                                <div class="developer-card-large">
+                                    <div class="dev-avatar-large">
+                                        <i class="fas fa-user-tie"></i>
+                                    </div>
+                                    <div class="dev-details">
+                                        <h5>سلطان العمدي</h5>
+                                        <p>مطور ويب ومصمم تطبيقات</p>
+                                        <div class="dev-contact">
+                                            <p><i class="fas fa-phone"></i> +967777208523</p>
+                                            <p><i class="fas fa-envelope"></i> sultanalalamdy899@gmail.com</p>
+                                        </div>
+                                        <div class="app-credits">
+                                            <p>عمد شات &copy; 2024</p>
+                                            <p>جميع الحقوق محفوظة</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Auth Modal -->
+        <div id="auth-modal" class="modal" style="display: none;">
+            <div class="modal-content auth-modal">
+                <div class="auth-header">
+                    <div class="auth-logo">
+                        <i class="fas fa-comments"></i>
+                        <h2>عمد شات</h2>
+                    </div>
+                    <p>سجل دخولك للبدء</p>
+                </div>
+                
+                <div class="auth-body">
+                    <div class="form-group">
+                        <label for="auth-username">
+                            <i class="fas fa-user"></i> اسم المستخدم
+                        </label>
+                        <input type="text" id="auth-username" placeholder="أدخل اسمك" maxlength="20">
+                        <div class="input-hint">
+                            سيظهر هذا الاسم للجميع (يمكن تغييره كل 60 يوم)
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="auth-avatar">
+                            <i class="fas fa-image"></i> اختر صورتك
+                        </label>
+                        <div class="avatar-options">
+                            <div class="avatar-option active" data-avatar="default">
+                                <img src="assets/avatars/default.svg" alt="افتراضي">
+                            </div>
+                            <div class="avatar-option" data-avatar="male1">
+                                <img src="assets/avatars/male1.svg" alt="رجل 1">
+                            </div>
+                            <div class="avatar-option" data-avatar="male2">
+                                <img src="assets/avatars/male2.svg" alt="رجل 2">
+                            </div>
+                            <div class="avatar-option" data-avatar="female1">
+                                <img src="assets/avatars/female1.svg" alt="سيدة 1">
+                            </div>
+                            <div class="avatar-option" data-avatar="female2">
+                                <img src="assets/avatars/female2.svg" alt="سيدة 2">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <button id="auth-submit" class="btn-primary btn-block">
+                        <i class="fas fa-sign-in-alt"></i> الدخول للتطبيق
+                    </button>
+                    
+                    <div class="auth-footer">
+                        <p>بتسجيل الدخول، أنت توافق على حفظ بيانات محادثاتك</p>
+                        <p class="dev-contact-auth">
+                            <i class="fas fa-headset"></i> للدعم: 7777208523
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Toast Notifications -->
+        <div id="toast-container"></div>
+    </div>
+
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-database-compat.js"></script>
+
+    <!-- App Scripts -->
+    <script src="js/app.js"></script>
+    
+    <!-- Emergency Script -->
+    <script>
+        // إخفاء شاشة التحميل بعد 3 ثواني
+        setTimeout(() => {
+            const loadingScreen = document.getElementById('loading-screen');
+            const appContainer = document.getElementById('app-container');
+            
+            if (loadingScreen) loadingScreen.style.display = 'none';
+            if (appContainer) appContainer.style.display = 'flex';
+            
+            // إظهار مودال الدخول بعد تأخير
+            setTimeout(() => {
+                const authModal = document.getElementById('auth-modal');
+                if (authModal) {
+                    authModal.style.display = 'flex';
+                }
+            }, 500);
+            
+        }, 3000);
+        
+        // أحداث القائمة الجانبية
+        const menuToggle = document.getElementById('menu-toggle');
+        const sidebar = document.getElementById('sidebar');
+        const closeSidebar = document.querySelector('.close-sidebar');
+        
+        if (menuToggle && sidebar) {
+            menuToggle.addEventListener('click', () => {
+                sidebar.classList.add('show');
+            });
+        }
+        
+        if (closeSidebar && sidebar) {
+            closeSidebar.addEventListener('click', () => {
+                sidebar.classList.remove('show');
+            });
+        }
+        
+        // إغلاق القائمة بالنقر خارجها
+        document.addEventListener('click', (e) => {
+            if (sidebar && sidebar.classList.contains('show') && 
+                !sidebar.contains(e.target) && 
+                !menuToggle.contains(e.target)) {
+                sidebar.classList.remove('show');
+            }
+        });
+    </script>
+</body>
+</html>
